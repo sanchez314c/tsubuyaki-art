@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'"
+    />
+    <title>つぶやきProcessing — Aurora Borealis</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: transparent !important;
+        overflow: hidden;
+        width: 100vw;
+        height: 100vh;
+        -webkit-app-region: drag;
+      }
+      canvas {
+        display: block;
+        -webkit-app-region: drag;
+      }
+    </style>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"
+      integrity="sha512-I0Pwwz3PPNQkWes+rcSoQqikKFfRmTfGQrcNzZbm8ALaUyJuFdyRinl805shE8xT6iEWsWgvRxdXb3yhQNXKoA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+  </head>
+  <body>
+    <script>
+      // つぶやきProcessing — Aurora Borealis
+      // Shimmering curtains of charged particles along magnetic field lines
+
+      let t = 0;
+      const W = 500,
+        H = 500;
+      const CURTAINS = 5;
+      const PTS_PER_CURTAIN = 4000;
+
+      window.setup = () => createCanvas(W, H);
+
+      window.draw = () => {
+        clear();
+        t += 0.004;
+        noStroke();
+
+        for (let c = 0; c < CURTAINS; c++) {
+          let depth = c / CURTAINS; // 0 = front, 1 = back
+          let baseAlpha = lerp(50, 20, depth);
+          let curtainOffset = c * 73; // spread curtains apart
+          let waveSpeed = lerp(1.0, 0.5, depth);
+          let waveAmp = lerp(60, 35, depth);
+
+          for (let i = 0; i < PTS_PER_CURTAIN; i++) {
+            // Distribute vertically with bias toward middle
+            let yNorm = pow(random(), 0.7); // 0 to 1, biased toward 0 (top)
+            let py = 40 + yNorm * (H - 100);
+
+            // Base x position along curtain with noise-driven spread
+            let xSeed = i * 0.0003 + curtainOffset;
+            let baseX = (noise(xSeed, c * 10) - 0.5) * W * 1.4 + W / 2;
+
+            // Curtain undulation — the signature aurora wave
+            let wave1 = sin(py * 0.008 + t * waveSpeed + c * 1.7) * waveAmp;
+            let wave2 = sin(py * 0.015 - t * 0.7 + c * 2.3) * waveAmp * 0.4;
+            let wave3 = noise(py * 0.005, t * 0.3 + c * 5) * 40 - 20;
+
+            let px = baseX + wave1 + wave2 + wave3;
+
+            // Height-based color: green core, purple/magenta at top, blue-green at bottom
+            let hNorm = 1 - (py - 40) / (H - 100); // 1 = top, 0 = bottom
+
+            let cr, cg, cb;
+            if (hNorm > 0.65) {
+              // Top: purple / magenta / violet
+              let f = map(hNorm, 0.65, 1.0, 0, 1);
+              cr = lerp(50, 160, f);
+              cg = lerp(220, 40, f);
+              cb = lerp(100, 200, f);
+            } else if (hNorm > 0.25) {
+              // Middle: bright green core
+              let f = map(hNorm, 0.25, 0.65, 0, 1);
+              cr = lerp(30, 50, f);
+              cg = lerp(180, 255, f);
+              cb = lerp(80, 100, f);
+            } else {
+              // Bottom: fading blue-green
+              let f = map(hNorm, 0.0, 0.25, 0, 1);
+              cr = lerp(20, 30, f);
+              cg = lerp(60, 180, f);
+              cb = lerp(40, 80, f);
+            }
+
+            // Shimmer: noise-driven alpha variation
+            let shimmer = noise(px * 0.01, py * 0.01, t * 2 + c * 3);
+            let shimmerPulse = noise(py * 0.003, t * 1.5 + c * 7);
+
+            // Vertical ray intensity — brighter along magnetic field lines
+            let rayIntensity = pow(noise(baseX * 0.008, c * 20), 1.5);
+
+            let alpha =
+              baseAlpha *
+              shimmer *
+              (0.5 + shimmerPulse * 0.5) *
+              (0.4 + rayIntensity * 0.8);
+
+            // Particles near the top are more diffuse
+            let sz = lerp(1.5, 3.5, hNorm) * lerp(1.2, 0.7, depth);
+
+            // Slight vertical streaking for field-line effect
+            let streak = random() < 0.15 ? 2.5 : 1.0;
+
+            fill(cr, cg, cb, constrain(alpha * 2.5, 0, 120));
+            ellipse(px, py, sz, sz * streak);
+
+            // Occasional bright spark along field lines
+            if (random() < 0.003 * rayIntensity) {
+              fill(cr + 60, cg + 40, cb + 30, alpha * 4);
+              ellipse(px, py, sz * 2.5, sz * 2.5);
+              fill(255, 255, 255, alpha * 2);
+              ellipse(px, py, sz * 0.8, sz * 0.8);
+            }
+          }
+        }
+      };
+    </script>
+  </body>
+</html>

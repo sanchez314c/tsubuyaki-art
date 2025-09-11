@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'"
+    />
+    <title>つぶやきProcessing — Black Hole</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: transparent !important;
+        overflow: hidden;
+        width: 100vw;
+        height: 100vh;
+        -webkit-app-region: drag;
+      }
+      canvas {
+        display: block;
+        -webkit-app-region: drag;
+      }
+    </style>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"
+      integrity="sha512-I0Pwwz3PPNQkWes+rcSoQqikKFfRmTfGQrcNzZbm8ALaUyJuFdyRinl805shE8xT6iEWsWgvRxdXb3yhQNXKoA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+  </head>
+  <body>
+    <script>
+      // つぶやきProcessing — Black Hole with Accretion Disk & Gravitational Lensing
+      // Inspired by the Grok logo / M87* event horizon photograph
+
+      let t = 0;
+      const cx = 250,
+        cy = 250;
+      const tilt = 0.28; // disk tilt angle (0 = face-on, PI/2 = edge-on)
+      const rs = 45; // Schwarzschild radius (event horizon)
+      const diskInner = 55;
+      const diskOuter = 160;
+      const N = 18000;
+
+      window.setup = () => createCanvas(500, 500);
+
+      window.draw = () => {
+        clear();
+        t += 0.003;
+        noStroke();
+
+        for (let i = 0; i < N; i++) {
+          // Distribute points across disk with bias toward inner edge
+          let frac = i / N;
+          let r = diskInner + (diskOuter - diskInner) * pow(frac, 0.6);
+
+          // Keplerian orbital speed: inner orbits faster
+          let speed = pow(diskInner / r, 1.5);
+          let theta = i * 2.399 + t * speed * 3; // golden angle spread + orbit
+
+          // 3D position in disk plane
+          let x3 = r * cos(theta);
+          let z3 = r * sin(theta);
+          let y3 = (noise(i * 0.01, t * 0.5) - 0.5) * 8; // slight disk thickness
+
+          // Tilt the disk (rotate around X axis)
+          let y_tilt = y3 * cos(tilt) - z3 * sin(tilt);
+          let z_tilt = y3 * sin(tilt) + z3 * cos(tilt);
+
+          // Gravitational lensing for particles behind the black hole
+          let lensed_y = y_tilt;
+          if (z_tilt < 0) {
+            // Light bends around the black hole — displaces toward poles
+            let lensStrength = map(r, diskInner, diskOuter, 1.8, 0.3);
+            let behindFactor = map(z_tilt, 0, -diskOuter, 0, 1);
+            lensed_y +=
+              sign(y_tilt + 0.01) * behindFactor * lensStrength * rs * 0.7;
+          }
+
+          // Project to 2D
+          let px = cx + x3;
+          let py = cy + lensed_y;
+
+          // Distance from center on screen
+          let screenDist = dist(px, py, cx, cy);
+
+          // Event horizon shadow — nothing escapes inside rs
+          if (screenDist < rs) continue;
+
+          // Relativistic beaming: approaching side (left) brighter
+          let beam = map(x3, -diskOuter, diskOuter, 1.6, 0.4);
+
+          // Depth-based alpha (front brighter, back dimmer unless lensed)
+          let depthAlpha =
+            z_tilt > 0 ? 1.0 : map(z_tilt, 0, -diskOuter, 0.8, 0.3);
+
+          // Proximity glow: brighter near event horizon
+          let proximity = map(r, diskInner, diskOuter, 2.0, 0.5);
+
+          let alpha = 50 * beam * depthAlpha * proximity;
+
+          // Color: hot inner edge (white-blue) to cooler outer (orange-red)
+          let temp = map(r, diskInner, diskOuter, 1, 0);
+          let cr = lerp(255, 255, temp);
+          let cg = lerp(140, 200, temp);
+          let cb = lerp(60, 255, temp);
+
+          // Photon ring: extra bright thin ring just outside event horizon
+          if (r < diskInner + 12) {
+            alpha *= 2.5;
+          }
+
+          fill(cr, cg, cb, constrain(alpha, 0, 255));
+          let sz = map(r, diskInner, diskOuter, 2.5, 1.2) * beam;
+          ellipse(px, py, sz, sz);
+        }
+
+        // Faint photon ring outline
+        noFill();
+        stroke(255, 200, 150, 25);
+        strokeWeight(1.5);
+        ellipse(cx, cy, rs * 2.3, rs * 2.3 * cos(tilt));
+
+        // Second lensed ring (top arc — light bent over the hole)
+        stroke(255, 220, 180, 15);
+        arc(
+          cx,
+          cy - rs * sin(tilt) * 0.5,
+          rs * 2.6,
+          rs * 1.2,
+          PI + 0.3,
+          TWO_PI - 0.3,
+        );
+      };
+
+      // sign(x) is a p5.js built-in — no custom implementation needed
+    </script>
+  </body>
+</html>
