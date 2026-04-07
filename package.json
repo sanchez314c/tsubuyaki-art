@@ -1,0 +1,24 @@
+{
+  "name": "tsubuyaki-desktop",
+  "version": "1.0.0",
+  "description": "Transparent desktop generative art — つぶやきProcessing",
+  "main": "main.js",
+  "author": "J. Michaels",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sanchez314c/tsubuyaki-art"
+  },
+  "bugs": {
+    "url": "https://github.com/sanchez314c/tsubuyaki-art/issues"
+  },
+  "homepage": "https://github.com/sanchez314c/tsubuyaki-art#readme",
+  "scripts": {
+    "start": "electron . --no-sandbox",
+    "dev": "electron . --no-sandbox --dev",
+    "test": "node --test tests/main.test.js"
+  },
+  "devDependencies": {
+    "electron": "^40.4.1"
+  }
+}
