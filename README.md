@@ -1,3 +1,6 @@
+> **IN PROGRESS. USE AT YOUR OWN RISK.**
+> This project is unfinished and changes without notice.
+
 # つぶやきProcessing — Desktop Art Widget
 
 Transparent Electron desktop widgets that run living mathematical animations directly on your desktop. Seven scenes rendered as 500x500 frameless windows — drag anywhere, float above other apps, or switch to ghost mode so clicks pass through.
