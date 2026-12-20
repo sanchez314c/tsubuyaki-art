@@ -9,9 +9,11 @@
 
 **Error:** `FATAL:credentials_cc.cc - Permission denied`
 **Fix:** Run with `--no-sandbox`:
+
 ```bash
 npx electron . --no-sandbox
 ```
+
 Or use `run-source-linux.sh` which handles this.
 
 ## Blank white window

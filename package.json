@@ -19,6 +19,6 @@
     "test": "node --test tests/main.test.js"
   },
   "devDependencies": {
-    "electron": "^40.4.1"
+    "electron": "^41.5.0"
   }
 }

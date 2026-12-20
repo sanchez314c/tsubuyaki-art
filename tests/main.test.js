@@ -131,7 +131,7 @@ describe('main.js structure', () => {
     const fs = require('fs');
     const src = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
     for (const scene of ALLOWED_SCENES) {
-      assert.ok(src.includes(`'${scene}'`), `main.js must list '${scene}' in ALLOWED_SCENES`);
+      assert.ok(src.includes(`"${scene}"`), `main.js must list '${scene}' in ALLOWED_SCENES`);
     }
   });
 });

@@ -1,179 +1,226 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'">
-<title>つぶやきProcessing — Water Flowing</title>
-<style>
-  * { margin: 0; padding: 0; }
-  html, body {
-    background: transparent !important;
-    overflow: hidden;
-    width: 100vw;
-    height: 100vh;
-    -webkit-app-region: drag;
-  }
-  canvas { display: block; -webkit-app-region: drag; }
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js" integrity="sha512-I0Pwwz3PPNQkWes+rcSoQqikKFfRmTfGQrcNzZbm8ALaUyJuFdyRinl805shE8xT6iEWsWgvRxdXb3yhQNXKoA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-</head>
-<body>
-<script>
-// つぶやきProcessing — Water Flowing
-// Dual-stream luminous fluid with curl noise flow field
-// Inspired by anbello.eth
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'"
+    />
+    <title>つぶやきProcessing — Water Flowing</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: transparent !important;
+        overflow: hidden;
+        width: 100vw;
+        height: 100vh;
+        -webkit-app-region: drag;
+      }
+      canvas {
+        display: block;
+        -webkit-app-region: drag;
+      }
+    </style>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"
+      integrity="sha512-I0Pwwz3PPNQkWes+rcSoQqikKFfRmTfGQrcNzZbm8ALaUyJuFdyRinl805shE8xT6iEWsWgvRxdXb3yhQNXKoA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+  </head>
+  <body>
+    <script>
+      // つぶやきProcessing — Water Flowing
+      // Dual-stream luminous fluid with curl noise flow field
+      // Inspired by anbello.eth
 
-const W = 500, H = 500;
-const N = 1200;          // particles per stream
-const TRAIL_LEN = 12;    // trail history length
-const NOISE_SCALE = 0.003;
-const FLOW_SPEED = 2.2;
-let t = 0;
+      const W = 500,
+        H = 500;
+      const N = 1200; // particles per stream
+      const TRAIL_LEN = 12; // trail history length
+      const NOISE_SCALE = 0.003;
+      const FLOW_SPEED = 2.2;
+      let t = 0;
 
-// Two streams: cyan and gold
-let streams = [];
+      // Two streams: cyan and gold
+      let streams = [];
 
-class Particle {
-  constructor(hue) {
-    this.hue = hue;
-    this.reset();
-  }
+      class Particle {
+        constructor(hue) {
+          this.hue = hue;
+          this.reset();
+        }
 
-  reset() {
-    // Spawn in a region biased toward center
-    let angle = random(TWO_PI);
-    let radius = random(30, 180);
-    this.x = W / 2 + cos(angle) * radius;
-    this.y = H / 2 + sin(angle) * radius;
-    this.trail = [];
-    this.life = random(150, 400);
-    this.age = 0;
-    this.speed = random(0.7, 1.3);
-  }
+        reset() {
+          // Spawn in a region biased toward center
+          let angle = random(TWO_PI);
+          let radius = random(30, 180);
+          this.x = W / 2 + cos(angle) * radius;
+          this.y = H / 2 + sin(angle) * radius;
+          this.trail = [];
+          this.life = random(150, 400);
+          this.age = 0;
+          this.speed = random(0.7, 1.3);
+        }
 
-  update() {
-    // Store trail
-    this.trail.push({ x: this.x, y: this.y });
-    if (this.trail.length > TRAIL_LEN) this.trail.shift();
+        update() {
+          // Store trail
+          this.trail.push({ x: this.x, y: this.y });
+          if (this.trail.length > TRAIL_LEN) this.trail.shift();
 
-    // Curl noise flow field
-    // curl(noise) = (dN/dy, -dN/dx) — divergence-free, creates natural swirls
-    let eps = 1.0;
-    let n1 = noise(this.x * NOISE_SCALE, this.y * NOISE_SCALE + eps, t * 0.15 + this.hue * 5);
-    let n2 = noise(this.x * NOISE_SCALE, this.y * NOISE_SCALE - eps, t * 0.15 + this.hue * 5);
-    let n3 = noise(this.x * NOISE_SCALE + eps, this.y * NOISE_SCALE, t * 0.15 + this.hue * 5);
-    let n4 = noise(this.x * NOISE_SCALE - eps, this.y * NOISE_SCALE, t * 0.15 + this.hue * 5);
+          // Curl noise flow field
+          // curl(noise) = (dN/dy, -dN/dx) — divergence-free, creates natural swirls
+          let eps = 1.0;
+          let n1 = noise(
+            this.x * NOISE_SCALE,
+            this.y * NOISE_SCALE + eps,
+            t * 0.15 + this.hue * 5,
+          );
+          let n2 = noise(
+            this.x * NOISE_SCALE,
+            this.y * NOISE_SCALE - eps,
+            t * 0.15 + this.hue * 5,
+          );
+          let n3 = noise(
+            this.x * NOISE_SCALE + eps,
+            this.y * NOISE_SCALE,
+            t * 0.15 + this.hue * 5,
+          );
+          let n4 = noise(
+            this.x * NOISE_SCALE - eps,
+            this.y * NOISE_SCALE,
+            t * 0.15 + this.hue * 5,
+          );
 
-    let curlX = (n1 - n2) / (2 * eps);
-    let curlY = -(n3 - n4) / (2 * eps);
+          let curlX = (n1 - n2) / (2 * eps);
+          let curlY = -(n3 - n4) / (2 * eps);
 
-    // Add a gentle circular attractor toward center to keep particles in view
-    let dx = W / 2 - this.x;
-    let dy = H / 2 - this.y;
-    let dist2center = sqrt(dx * dx + dy * dy);
-    let attract = max(0, (dist2center - 120) * 0.0003);
+          // Add a gentle circular attractor toward center to keep particles in view
+          let dx = W / 2 - this.x;
+          let dy = H / 2 - this.y;
+          let dist2center = sqrt(dx * dx + dy * dy);
+          let attract = max(0, (dist2center - 120) * 0.0003);
 
-    this.x += (curlX * FLOW_SPEED * 150 + dx * attract) * this.speed;
-    this.y += (curlY * FLOW_SPEED * 150 + dy * attract) * this.speed;
+          this.x += (curlX * FLOW_SPEED * 150 + dx * attract) * this.speed;
+          this.y += (curlY * FLOW_SPEED * 150 + dy * attract) * this.speed;
 
-    this.age++;
+          this.age++;
 
-    // Reset if out of bounds or expired
-    if (this.x < -20 || this.x > W + 20 || this.y < -20 || this.y > H + 20 || this.age > this.life) {
-      this.reset();
-    }
-  }
+          // Reset if out of bounds or expired
+          if (
+            this.x < -20 ||
+            this.x > W + 20 ||
+            this.y < -20 ||
+            this.y > H + 20 ||
+            this.age > this.life
+          ) {
+            this.reset();
+          }
+        }
 
-  draw() {
-    if (this.trail.length < 2) return;
+        draw() {
+          if (this.trail.length < 2) return;
 
-    let lifeFade = this.age < 20 ? this.age / 20 :
-                   this.age > this.life - 30 ? (this.life - this.age) / 30 : 1.0;
+          let lifeFade =
+            this.age < 20
+              ? this.age / 20
+              : this.age > this.life - 30
+                ? (this.life - this.age) / 30
+                : 1.0;
 
-    for (let i = 1; i < this.trail.length; i++) {
-      let trailFade = i / this.trail.length;
-      let alpha = 25 * trailFade * lifeFade;
+          for (let i = 1; i < this.trail.length; i++) {
+            let trailFade = i / this.trail.length;
+            let alpha = 25 * trailFade * lifeFade;
 
-      let cr, cg, cb;
-      if (this.hue === 0) {
-        // Cyan stream
-        cr = 20;
-        cg = lerp(140, 230, trailFade);
-        cb = lerp(180, 255, trailFade);
-      } else {
-        // Golden stream
-        cr = lerp(200, 255, trailFade);
-        cg = lerp(140, 200, trailFade);
-        cb = 30;
+            let cr, cg, cb;
+            if (this.hue === 0) {
+              // Cyan stream
+              cr = 20;
+              cg = lerp(140, 230, trailFade);
+              cb = lerp(180, 255, trailFade);
+            } else {
+              // Golden stream
+              cr = lerp(200, 255, trailFade);
+              cg = lerp(140, 200, trailFade);
+              cb = 30;
+            }
+
+            // Trail line segment
+            let sw = lerp(0.5, 3, trailFade) * lifeFade;
+            stroke(cr, cg, cb, alpha);
+            strokeWeight(sw);
+            line(
+              this.trail[i - 1].x,
+              this.trail[i - 1].y,
+              this.trail[i].x,
+              this.trail[i].y,
+            );
+
+            // Glow around the trail
+            if (trailFade > 0.6) {
+              noStroke();
+              fill(cr, cg, cb, alpha * 0.3);
+              ellipse(this.trail[i].x, this.trail[i].y, sw * 5, sw * 5);
+            }
+          }
+
+          // Bright head
+          let hx = this.trail[this.trail.length - 1].x;
+          let hy = this.trail[this.trail.length - 1].y;
+          noStroke();
+
+          if (this.hue === 0) {
+            fill(100, 230, 255, 15 * lifeFade);
+            ellipse(hx, hy, 12, 12);
+            fill(150, 240, 255, 40 * lifeFade);
+            ellipse(hx, hy, 5, 5);
+          } else {
+            fill(255, 200, 50, 15 * lifeFade);
+            ellipse(hx, hy, 12, 12);
+            fill(255, 230, 120, 40 * lifeFade);
+            ellipse(hx, hy, 5, 5);
+          }
+        }
       }
 
-      // Trail line segment
-      let sw = lerp(0.5, 3, trailFade) * lifeFade;
-      stroke(cr, cg, cb, alpha);
-      strokeWeight(sw);
-      line(this.trail[i - 1].x, this.trail[i - 1].y, this.trail[i].x, this.trail[i].y);
+      window.setup = () => {
+        createCanvas(W, H);
+        for (let i = 0; i < N; i++) {
+          streams.push(new Particle(0)); // cyan
+          streams.push(new Particle(1)); // gold
+        }
+      };
 
-      // Glow around the trail
-      if (trailFade > 0.6) {
+      window.draw = () => {
+        // Semi-transparent black overlay for trail persistence instead of full clear
+        // On transparent Electron we use clear + manual fade
+        clear();
+
+        t += 0.01;
+
+        // Additive-ish blending for where streams overlap
+        blendMode(ADD);
+
+        for (let p of streams) {
+          p.update();
+          p.draw();
+        }
+
+        blendMode(BLEND);
+
+        // Central glow — where the streams converge
+        let pulseA = sin(t * 3) * 0.2 + 0.6;
         noStroke();
-        fill(cr, cg, cb, alpha * 0.3);
-        ellipse(this.trail[i].x, this.trail[i].y, sw * 5, sw * 5);
-      }
-    }
-
-    // Bright head
-    let hx = this.trail[this.trail.length - 1].x;
-    let hy = this.trail[this.trail.length - 1].y;
-    noStroke();
-
-    if (this.hue === 0) {
-      fill(100, 230, 255, 15 * lifeFade);
-      ellipse(hx, hy, 12, 12);
-      fill(150, 240, 255, 40 * lifeFade);
-      ellipse(hx, hy, 5, 5);
-    } else {
-      fill(255, 200, 50, 15 * lifeFade);
-      ellipse(hx, hy, 12, 12);
-      fill(255, 230, 120, 40 * lifeFade);
-      ellipse(hx, hy, 5, 5);
-    }
-  }
-}
-
-window.setup = () => {
-  createCanvas(W, H);
-  for (let i = 0; i < N; i++) {
-    streams.push(new Particle(0)); // cyan
-    streams.push(new Particle(1)); // gold
-  }
-};
-
-window.draw = () => {
-  // Semi-transparent black overlay for trail persistence instead of full clear
-  // On transparent Electron we use clear + manual fade
-  clear();
-
-  t += 0.01;
-
-  // Additive-ish blending for where streams overlap
-  blendMode(ADD);
-
-  for (let p of streams) {
-    p.update();
-    p.draw();
-  }
-
-  blendMode(BLEND);
-
-  // Central glow — where the streams converge
-  let pulseA = sin(t * 3) * 0.2 + 0.6;
-  noStroke();
-  fill(200, 240, 255, 6 * pulseA);
-  ellipse(W / 2, H / 2, 160, 160);
-  fill(255, 255, 255, 3 * pulseA);
-  ellipse(W / 2, H / 2, 80, 80);
-};
-</script>
-</body>
+        fill(200, 240, 255, 6 * pulseA);
+        ellipse(W / 2, H / 2, 160, 160);
+        fill(255, 255, 255, 3 * pulseA);
+        ellipse(W / 2, H / 2, 80, 80);
+      };
+    </script>
+  </body>
 </html>

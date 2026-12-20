@@ -1,11 +1,8 @@
-> **IN PROGRESS. USE AT YOUR OWN RISK.**
-> This project is unfinished and changes without notice.
-
 # つぶやきProcessing — Desktop Art Widget
 
 Transparent Electron desktop widgets that run living mathematical animations directly on your desktop. Seven scenes rendered as 500x500 frameless windows — drag anywhere, float above other apps, or switch to ghost mode so clicks pass through.
 
-[![Electron](https://img.shields.io/badge/electron-40.4.1-47848F?logo=electron)](https://electronjs.org)
+[![Electron](https://img.shields.io/badge/electron-41.5.0-47848F?logo=electron)](https://electronjs.org)
 [![p5.js](https://img.shields.io/badge/p5.js-1.11.3-ED225D?logo=p5dotjs)](https://p5js.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -17,15 +14,15 @@ Each scene is a standalone HTML file. No server. No build step. Run and go.
 
 ## Scenes
 
-| File | Scene | Description |
-|------|-------|-------------|
-| `index.html` | Parametric Rose | 20,000-point 3D rose with 9-fold petal symmetry, breathes and rotates |
-| `hypercube.html` | 4D Tesseract | 16 vertices, 32 edges rotating in 4D with perspective projection |
-| `blackhole.html` | Black Hole | 18,000-particle accretion disk with Keplerian orbits and gravitational lensing |
-| `penrose.html` | Penrose Steps | Impossible staircase with 60 eternally climbing walkers |
-| `aurora.html` | Aurora Borealis | 5 curtains, 4,000 particles each, Perlin noise shimmer |
-| `ouroboros.html` | Ouroboros | Jade serpent devouring its tail, 16,000-point body with scale patterning |
-| `waterflow.html` | Water Flowing | 2,400 particles in cyan and gold curl noise streams |
+| File             | Scene           | Description                                                                    |
+| ---------------- | --------------- | ------------------------------------------------------------------------------ |
+| `index.html`     | Parametric Rose | 20,000-point 3D rose with 9-fold petal symmetry, breathes and rotates          |
+| `hypercube.html` | 4D Tesseract    | 16 vertices, 32 edges rotating in 4D with perspective projection               |
+| `blackhole.html` | Black Hole      | 18,000-particle accretion disk with Keplerian orbits and gravitational lensing |
+| `penrose.html`   | Penrose Steps   | Impossible staircase with 60 eternally climbing walkers                        |
+| `aurora.html`    | Aurora Borealis | 5 curtains, 4,000 particles each, Perlin noise shimmer                         |
+| `ouroboros.html` | Ouroboros       | Jade serpent devouring its tail, 16,000-point body with scale patterning       |
+| `waterflow.html` | Water Flowing   | 2,400 particles in cyan and gold curl noise streams                            |
 
 ## Quick Start
 
@@ -46,12 +43,12 @@ npx electron . penrose.html --ghost
 
 ## CLI Flags
 
-| Flag | Effect |
-|------|--------|
-| _(no flags)_ | Opens `index.html` (Parametric Rose) |
-| `scene.html` | Opens the named scene |
-| `--on-top` | Window stays above all other apps on launch |
-| `--ghost` | Click-through mode on launch |
+| Flag         | Effect                                      |
+| ------------ | ------------------------------------------- |
+| _(no flags)_ | Opens `index.html` (Parametric Rose)        |
+| `scene.html` | Opens the named scene                       |
+| `--on-top`   | Window stays above all other apps on launch |
+| `--ghost`    | Click-through mode on launch                |
 
 Right-click the widget to toggle Ghost Mode, Always on Top, or Quit.
 

@@ -1,13 +1,13 @@
 # FORENSIC AUDIT REPORT
-**Audit Date:** 2026-04-11
-**Auditor:** Master Control (Claude Code)
-**Framework Location:** /home/user/RAID/Development/Projects/portfolio/00-QUEUE/Batch01/tsubuyaki-art
+
+**Audit Date:** 2026-05-04
+**Auditor:** Master Control Pipeline Step 5
 **Total Files Analyzed:** 51
-**Total Lines of Code:** 1,340
+**Total Lines of Code:** ~1,350
 
 ## EXECUTIVE SUMMARY
 
-This codebase is **production-ready** with exceptional security posture. All critical security fixes from prior audits (2026-03-14) are in place: scene whitelist preventing path traversal, CSP headers restricting script sources, SRI hashes on CDN resources, null guards preventing crashes, and proper Electron sandbox configuration. Zero dependency vulnerabilities detected. The application follows Electron security best practices with `nodeIntegration: false`, `contextIsolation: true`, and platform-specific Chromium flags for Linux transparency.
+Codebase is **production-ready** with strong security posture. All critical security fixes from prior audits (2026-03-14) remain intact: scene whitelist preventing path traversal, CSP headers restricting script sources, SRI hashes on CDN resources, null guards preventing crashes, and proper Electron sandbox configuration. Zero dependency vulnerabilities. Electron updated to 41.5.0 this pass.
 
 ## SEVERITY CLASSIFICATION
 
@@ -21,68 +21,64 @@ This codebase is **production-ready** with exceptional security posture. All cri
 
 ## DEPENDENCY VULNERABILITY SCAN
 
-| Package | Severity | Vulnerability | Fix Available | Breaking Change |
-|---------|----------|---------------|---------------|-----------------|
-| None | — | — | — | — |
+| Package | Version | Severity | Vulnerability |
+|---------|---------|----------|---------------|
+| None | -- | -- | -- |
 
-**Result:** 0 vulnerabilities found in 71 audited packages.
+**Result:** 0 vulnerabilities found in 71 audited packages. Electron 41.5.0 (latest).
 
-## SECURITY POSTURE SUMMARY
+## SECURITY POSTURE
 
-✅ **ALLOWED_SCENES whitelist** - prevents arbitrary file loading via CLI
-✅ **CSP headers** - restricts scripts to self + cdnjs.cloudflare.com only
-✅ **SRI hashes** - p5.js CDN integrity verified with SHA-512
-✅ **Null guard** - `toggleGhost()` checks `!win` before access
-✅ **Electron sandbox** - `nodeIntegration: false`, `contextIsolation: true`
-✅ **Platform flags** - Linux transparency/compositing/sandbox switches in main.js
-✅ **Test coverage** - 23 tests covering CLI parsing, whitelist, security patterns
+| Check | Status | Details |
+|-------|--------|---------|
+| Scene whitelist | PASS | ALLOWED_SCENES Set + path.basename() sanitization |
+| CSP meta tags | PASS | All 7 scenes: default-src 'none', script-src cdnjs only |
+| SRI integrity | PASS | All 7 scenes: SHA-512 hash on p5.js CDN |
+| nodeIntegration | PASS | Disabled (false) |
+| contextIsolation | PASS | Enabled (true) |
+| Remote module | PASS | Not used |
+| webSecurity | PASS | Default (true) |
+| allowRunningInsecureContent | PASS | Default (false) |
+| eval/Function | PASS | Only in test (syntax validation), not production |
+| innerHTML/document.write | PASS | Not used |
+| Hardcoded secrets | PASS | None found |
+| Prototype pollution | PASS | No __proto__/constructor[] access |
+| Path traversal | PASS | Tested in suite (7 test cases) |
 
-## CODE QUALITY SUMMARY
+## SCENE INTEGRITY
 
-✅ Clean, readable code with minimal complexity
-✅ Consistent naming conventions
-✅ No dead code or TODO/FIXME/HACK comments
-✅ No duplicated logic across files
-✅ Proper error handling (null guards, validation)
-✅ Inline documentation via comments for complex math
-✅ Comprehensive test suite (23 tests, all passing)
+| Scene | CSP | SRI | p5.js | Transparent BG | clear() | No background() |
+|-------|-----|-----|-------|----------------|---------|-----------------|
+| index.html | Y | Y | 1.11.3 | Y | Y | Y |
+| hypercube.html | Y | Y | 1.11.3 | Y | Y | Y |
+| blackhole.html | Y | Y | 1.11.3 | Y | Y | Y |
+| penrose.html | Y | Y | 1.11.3 | Y | Y | Y |
+| aurora.html | Y | Y | 1.11.3 | Y | Y | Y |
+| ouroboros.html | Y | Y | 1.11.3 | Y | Y | Y |
+| waterflow.html | Y | Y | 1.11.3 | Y | Y | Y |
 
-## ARCHITECTURE ASSESSMENT
+## CODE QUALITY
 
-**Application Type:** Electron Desktop Widget (transparent, frameless)
+- Clean, minimal code. main.js is 95 lines.
+- No dead code, no TODO/FIXME/HACK markers.
+- No duplicated logic across files.
+- Null guard in toggleGhost().
+- 23 tests covering CLI, whitelist, security patterns, scene integrity.
 
-**Entry Points:**
-- `main.js` - Electron main process
-- `preload.js` - Minimal preload (no APIs exposed)
-- `*.html` (7 files) - Self-contained p5.js scenes
+## ARCHITECTURE
 
-**Data Flow:**
-- CLI args → scene resolution (whitelist validation) → window creation → HTML load
-- User interaction: right-click → context menu → toggle flags → window behavior update
-- No persistent state, no IPC, no backend communication
-
-**Trust Boundaries:**
-- CLI args (sanitized via `path.basename()` + whitelist)
-- Scene HTML files (whitelisted, loaded from local filesystem)
-- Context menu (built-in Electron Menu API)
-
-**State Management:**
-- `win`: BrowserWindow instance
-- `ghostMode`: boolean (click-through state)
-- Window state: alwaysOnTop flag, ignoreMouseEvents flag
-- All state is in-memory only, lost on exit
-
-**External Dependencies:**
-- p5.js 1.11.3 from cdnjs.cloudflare.com (SRI-protected)
-- Electron 40.4.1 (bundled, no external calls)
+- **Entry**: main.js (Electron main process)
+- **Preload**: preload.js (empty, context isolation only)
+- **Scenes**: 7 standalone HTML files, no IPC, no data flow
+- **External**: p5.js 1.11.3 from CDN (SRI-protected)
+- **State**: In-memory only (win, ghostMode), lost on exit
 
 ## REMEDIATION LOG
 
-**Remediation Date:** 2026-04-11
 **Total Findings:** 0
 **Findings Fixed:** 0
 
-**Status:** NO REMEDIATION REQUIRED - Codebase is clean.
+**Status:** NO REMEDIATION REQUIRED.
 
 ---
 

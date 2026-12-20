@@ -2,18 +2,18 @@
 
 ## Runtime
 
-| Technology | Version | Purpose |
-|-----------|---------|---------|
-| Electron | 40.4.x | Desktop window with transparency support |
-| Node.js | 18+ | Electron's runtime |
-| p5.js | 1.9.0 | 2D/3D creative coding library (loaded from CDN) |
+| Technology | Version | Purpose                                                  |
+| ---------- | ------- | -------------------------------------------------------- |
+| Electron   | 41.5.x  | Desktop window with transparency support                 |
+| Node.js    | 20+     | Electron's runtime (test runner requires 20+)            |
+| p5.js      | 1.11.3  | 2D/3D creative coding library (loaded from CDN with SRI) |
 
 ## Languages
 
-| Language | Usage |
-|----------|-------|
+| Language   | Usage                                            |
+| ---------- | ------------------------------------------------ |
 | JavaScript | Main process (main.js), preload, all scene files |
-| HTML/CSS | Scene containers with transparent background |
+| HTML/CSS   | Scene containers with transparent background     |
 
 ## Why These Choices
 

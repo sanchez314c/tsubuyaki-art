@@ -1,223 +1,245 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'">
-<title>つぶやきProcessing — Ouroboros</title>
-<style>
-  * { margin: 0; padding: 0; }
-  html, body {
-    background: transparent !important;
-    overflow: hidden;
-    width: 100vw;
-    height: 100vh;
-    -webkit-app-region: drag;
-  }
-  canvas { display: block; -webkit-app-region: drag; }
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js" integrity="sha512-I0Pwwz3PPNQkWes+rcSoQqikKFfRmTfGQrcNzZbm8ALaUyJuFdyRinl805shE8xT6iEWsWgvRxdXb3yhQNXKoA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-</head>
-<body>
-<script>
-// つぶやきProcessing — Ouroboros
-// The eternal serpent consuming its own tail
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline'"
+    />
+    <title>つぶやきProcessing — Ouroboros</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: transparent !important;
+        overflow: hidden;
+        width: 100vw;
+        height: 100vh;
+        -webkit-app-region: drag;
+      }
+      canvas {
+        display: block;
+        -webkit-app-region: drag;
+      }
+    </style>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"
+      integrity="sha512-I0Pwwz3PPNQkWes+rcSoQqikKFfRmTfGQrcNzZbm8ALaUyJuFdyRinl805shE8xT6iEWsWgvRxdXb3yhQNXKoA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    ></script>
+  </head>
+  <body>
+    <script>
+      // つぶやきProcessing — Ouroboros
+      // The eternal serpent consuming its own tail
 
-let t = 0;
-const CX = 250, CY = 250, R = 140;
-const BODY_PTS = 16000;
-const FLOW_PTS = 200;
+      let t = 0;
+      const CX = 250,
+        CY = 250,
+        R = 140;
+      const BODY_PTS = 16000;
+      const FLOW_PTS = 200;
 
-window.setup = () => createCanvas(500, 500);
+      window.setup = () => createCanvas(500, 500);
 
-window.draw = () => {
-  clear();
-  t += 0.008;
-  noStroke();
+      window.draw = () => {
+        clear();
+        t += 0.008;
+        noStroke();
 
-  // The mouth position (where head meets tail) rotates slowly
-  let mouthAngle = t * 0.3;
+        // The mouth position (where head meets tail) rotates slowly
+        let mouthAngle = t * 0.3;
 
-  // === SERPENT BODY ===
-  for (let i = 0; i < BODY_PTS; i++) {
-    // Position along the body: 0 = tail tip (entering mouth), 1 = full loop back to head
-    let bodyPos = i / BODY_PTS;
+        // === SERPENT BODY ===
+        for (let i = 0; i < BODY_PTS; i++) {
+          // Position along the body: 0 = tail tip (entering mouth), 1 = full loop back to head
+          let bodyPos = i / BODY_PTS;
 
-    // Angle around the ring — starts at mouth, goes full circle
-    let theta = mouthAngle + bodyPos * TWO_PI;
+          // Angle around the ring — starts at mouth, goes full circle
+          let theta = mouthAngle + bodyPos * TWO_PI;
 
-    // Body thickness: tapers at tail (bodyPos near 0), thickest at mid-body, narrows at head
-    let taper;
-    if (bodyPos < 0.08) {
-      taper = lerp(3, 16, bodyPos / 0.08); // tail taper
-    } else if (bodyPos > 0.88) {
-      // Head region — widens into jaw
-      let headPos = (bodyPos - 0.88) / 0.12;
-      taper = lerp(18, 22, headPos);
-    } else {
-      // Main body — gentle breathing undulation
-      let breathe = sin(bodyPos * 12 + t * 2) * 2;
-      taper = 16 + sin(bodyPos * PI) * 4 + breathe;
-    }
+          // Body thickness: tapers at tail (bodyPos near 0), thickest at mid-body, narrows at head
+          let taper;
+          if (bodyPos < 0.08) {
+            taper = lerp(3, 16, bodyPos / 0.08); // tail taper
+          } else if (bodyPos > 0.88) {
+            // Head region — widens into jaw
+            let headPos = (bodyPos - 0.88) / 0.12;
+            taper = lerp(18, 22, headPos);
+          } else {
+            // Main body — gentle breathing undulation
+            let breathe = sin(bodyPos * 12 + t * 2) * 2;
+            taper = 16 + sin(bodyPos * PI) * 4 + breathe;
+          }
 
-    // Undulating path — serpent doesn't sit perfectly circular
-    let undulate = sin(theta * 3 + t * 1.5) * 8 + sin(theta * 7 - t * 0.8) * 3;
-    let r = R + undulate;
+          // Undulating path — serpent doesn't sit perfectly circular
+          let undulate =
+            sin(theta * 3 + t * 1.5) * 8 + sin(theta * 7 - t * 0.8) * 3;
+          let r = R + undulate;
 
-    // Spine position
-    let sx = CX + r * cos(theta);
-    let sy = CY + r * sin(theta);
+          // Spine position
+          let sx = CX + r * cos(theta);
+          let sy = CY + r * sin(theta);
 
-    // Perpendicular direction for body width
-    let nx = -sin(theta);
-    let ny = cos(theta);
+          // Perpendicular direction for body width
+          let nx = -sin(theta);
+          let ny = cos(theta);
 
-    // Random offset within body cross-section
-    let crossOffset = (random() - 0.5) * 2;
-    let px = sx + nx * crossOffset * taper;
-    let py = sy + ny * crossOffset * taper;
+          // Random offset within body cross-section
+          let crossOffset = (random() - 0.5) * 2;
+          let px = sx + nx * crossOffset * taper;
+          let py = sy + ny * crossOffset * taper;
 
-    // === SCALE PATTERN ===
-    let scaleFreq = bodyPos * 120;
-    let scalePattern = sin(scaleFreq + t * 3) * 0.5 + 0.5; // 0 to 1
-    let scaleEdge = abs(crossOffset) > 0.7 ? 1.3 : 1.0; // brighter at edges (scale ridges)
+          // === SCALE PATTERN ===
+          let scaleFreq = bodyPos * 120;
+          let scalePattern = sin(scaleFreq + t * 3) * 0.5 + 0.5; // 0 to 1
+          let scaleEdge = abs(crossOffset) > 0.7 ? 1.3 : 1.0; // brighter at edges (scale ridges)
 
-    // === COLOR ===
-    // Deep emerald/jade serpent with golden belly
-    let bellyFactor = 1 - abs(crossOffset); // 1 at center, 0 at edge
-    let cr, cg, cb;
+          // === COLOR ===
+          // Deep emerald/jade serpent with golden belly
+          let bellyFactor = 1 - abs(crossOffset); // 1 at center, 0 at edge
+          let cr, cg, cb;
 
-    if (bodyPos > 0.88) {
-      // Head: darker, more intense
-      cr = 40;
-      cg = lerp(160, 200, bellyFactor);
-      cb = 60;
-    } else {
-      // Body: green scales with golden-green belly highlight
-      cr = lerp(20, 80, bellyFactor);
-      cg = lerp(120, 200, bellyFactor);
-      cb = lerp(50, 40, bellyFactor);
-    }
+          if (bodyPos > 0.88) {
+            // Head: darker, more intense
+            cr = 40;
+            cg = lerp(160, 200, bellyFactor);
+            cb = 60;
+          } else {
+            // Body: green scales with golden-green belly highlight
+            cr = lerp(20, 80, bellyFactor);
+            cg = lerp(120, 200, bellyFactor);
+            cb = lerp(50, 40, bellyFactor);
+          }
 
-    // Darken the "shadow" side based on angle (top-lit)
-    let lighting = map(sin(theta - 0.5), -1, 1, 0.5, 1.2);
-    cr *= lighting;
-    cg *= lighting;
-    cb *= lighting;
+          // Darken the "shadow" side based on angle (top-lit)
+          let lighting = map(sin(theta - 0.5), -1, 1, 0.5, 1.2);
+          cr *= lighting;
+          cg *= lighting;
+          cb *= lighting;
 
-    let alpha = 40 * scalePattern * scaleEdge * lighting;
+          let alpha = 40 * scalePattern * scaleEdge * lighting;
 
-    // Fade tail tip
-    if (bodyPos < 0.06) alpha *= bodyPos / 0.06;
+          // Fade tail tip
+          if (bodyPos < 0.06) alpha *= bodyPos / 0.06;
 
-    fill(cr, cg, cb, constrain(alpha, 0, 100));
-    ellipse(px, py, 2, 2);
-  }
+          fill(cr, cg, cb, constrain(alpha, 0, 100));
+          ellipse(px, py, 2, 2);
+        }
 
-  // === HEAD DETAIL ===
-  let headTheta = mouthAngle + TWO_PI * 0.94;
-  let headR = R + sin(headTheta * 3 + t * 1.5) * 8;
-  let hx = CX + headR * cos(headTheta);
-  let hy = CY + headR * sin(headTheta);
+        // === HEAD DETAIL ===
+        let headTheta = mouthAngle + TWO_PI * 0.94;
+        let headR = R + sin(headTheta * 3 + t * 1.5) * 8;
+        let hx = CX + headR * cos(headTheta);
+        let hy = CY + headR * sin(headTheta);
 
-  // Upper jaw
-  let jawOpen = sin(t * 2) * 0.08 + 0.15; // jaw breathing
-  for (let j = 0; j < 300; j++) {
-    let f = j / 300;
-    let jawTheta = headTheta + lerp(-jawOpen, 0.02, f);
-    let jawR = headR + lerp(25, 3, pow(f, 0.5)) * (1 + sin(jawTheta * 3 + t * 1.5) * 0.1);
-    let nx = -sin(jawTheta);
-    let ny = cos(jawTheta);
-    let jx = CX + jawR * cos(jawTheta) + nx * (1 - f) * 5;
-    let jy = CY + jawR * sin(jawTheta) + ny * (1 - f) * 5;
-    fill(50, 180, 70, 50 + f * 40);
-    ellipse(jx, jy, 2.5 - f, 2.5 - f);
-  }
+        // Upper jaw
+        let jawOpen = sin(t * 2) * 0.08 + 0.15; // jaw breathing
+        for (let j = 0; j < 300; j++) {
+          let f = j / 300;
+          let jawTheta = headTheta + lerp(-jawOpen, 0.02, f);
+          let jawR =
+            headR +
+            lerp(25, 3, pow(f, 0.5)) * (1 + sin(jawTheta * 3 + t * 1.5) * 0.1);
+          let nx = -sin(jawTheta);
+          let ny = cos(jawTheta);
+          let jx = CX + jawR * cos(jawTheta) + nx * (1 - f) * 5;
+          let jy = CY + jawR * sin(jawTheta) + ny * (1 - f) * 5;
+          fill(50, 180, 70, 50 + f * 40);
+          ellipse(jx, jy, 2.5 - f, 2.5 - f);
+        }
 
-  // Lower jaw
-  for (let j = 0; j < 300; j++) {
-    let f = j / 300;
-    let jawTheta = headTheta - lerp(-jawOpen, 0.02, f);
-    let jawR = headR - lerp(25, 3, pow(f, 0.5)) * (1 + sin(jawTheta * 3 + t * 1.5) * 0.1);
-    let nx = -sin(jawTheta);
-    let ny = cos(jawTheta);
-    let jx = CX + jawR * cos(jawTheta) - nx * (1 - f) * 5;
-    let jy = CY + jawR * sin(jawTheta) - ny * (1 - f) * 5;
-    fill(40, 160, 60, 50 + f * 40);
-    ellipse(jx, jy, 2.5 - f, 2.5 - f);
-  }
+        // Lower jaw
+        for (let j = 0; j < 300; j++) {
+          let f = j / 300;
+          let jawTheta = headTheta - lerp(-jawOpen, 0.02, f);
+          let jawR =
+            headR -
+            lerp(25, 3, pow(f, 0.5)) * (1 + sin(jawTheta * 3 + t * 1.5) * 0.1);
+          let nx = -sin(jawTheta);
+          let ny = cos(jawTheta);
+          let jx = CX + jawR * cos(jawTheta) - nx * (1 - f) * 5;
+          let jy = CY + jawR * sin(jawTheta) - ny * (1 - f) * 5;
+          fill(40, 160, 60, 50 + f * 40);
+          ellipse(jx, jy, 2.5 - f, 2.5 - f);
+        }
 
-  // === EYE ===
-  let eyeTheta = headTheta + 0.04;
-  let eyeR = headR + 12;
-  let ex = CX + eyeR * cos(eyeTheta);
-  let ey = CY + eyeR * sin(eyeTheta);
-  // Outer glow
-  fill(200, 255, 100, 30);
-  ellipse(ex, ey, 14, 14);
-  // Iris
-  fill(180, 230, 50, 120);
-  ellipse(ex, ey, 7, 7);
-  // Slit pupil
-  fill(20, 40, 10, 200);
-  ellipse(ex, ey, 2, 6);
-  // Glint
-  fill(255, 255, 200, 180);
-  ellipse(ex - 1.5, ey - 1.5, 2, 2);
+        // === EYE ===
+        let eyeTheta = headTheta + 0.04;
+        let eyeR = headR + 12;
+        let ex = CX + eyeR * cos(eyeTheta);
+        let ey = CY + eyeR * sin(eyeTheta);
+        // Outer glow
+        fill(200, 255, 100, 30);
+        ellipse(ex, ey, 14, 14);
+        // Iris
+        fill(180, 230, 50, 120);
+        ellipse(ex, ey, 7, 7);
+        // Slit pupil
+        fill(20, 40, 10, 200);
+        ellipse(ex, ey, 2, 6);
+        // Glint
+        fill(255, 255, 200, 180);
+        ellipse(ex - 1.5, ey - 1.5, 2, 2);
 
-  // Second eye (inner side)
-  let ey2R = headR - 10;
-  let ex2 = CX + ey2R * cos(eyeTheta);
-  let ey2 = CY + ey2R * sin(eyeTheta);
-  fill(180, 230, 50, 60);
-  ellipse(ex2, ey2, 5, 5);
-  fill(20, 40, 10, 140);
-  ellipse(ex2, ey2, 1.5, 4.5);
+        // Second eye (inner side)
+        let ey2R = headR - 10;
+        let ex2 = CX + ey2R * cos(eyeTheta);
+        let ey2 = CY + ey2R * sin(eyeTheta);
+        fill(180, 230, 50, 60);
+        ellipse(ex2, ey2, 5, 5);
+        fill(20, 40, 10, 140);
+        ellipse(ex2, ey2, 1.5, 4.5);
 
-  // === FLOWING ENERGY PARTICLES ===
-  // Particles travel along the body toward the mouth — the eternal consumption
-  for (let i = 0; i < FLOW_PTS; i++) {
-    let flowPos = ((i / FLOW_PTS) + t * 0.15) % 1.0;
-    let fTheta = mouthAngle + flowPos * TWO_PI;
-    let fR = R + sin(fTheta * 3 + t * 1.5) * 8;
-    let fx = CX + fR * cos(fTheta);
-    let fy = CY + fR * sin(fTheta);
+        // === FLOWING ENERGY PARTICLES ===
+        // Particles travel along the body toward the mouth — the eternal consumption
+        for (let i = 0; i < FLOW_PTS; i++) {
+          let flowPos = (i / FLOW_PTS + t * 0.15) % 1.0;
+          let fTheta = mouthAngle + flowPos * TWO_PI;
+          let fR = R + sin(fTheta * 3 + t * 1.5) * 8;
+          let fx = CX + fR * cos(fTheta);
+          let fy = CY + fR * sin(fTheta);
 
-    // Spiral slightly outward as they flow
-    let spiral = sin(flowPos * 40 + t * 5) * 6;
-    let fnx = -sin(fTheta);
-    let fny = cos(fTheta);
-    fx += fnx * spiral;
-    fy += fny * spiral;
+          // Spiral slightly outward as they flow
+          let spiral = sin(flowPos * 40 + t * 5) * 6;
+          let fnx = -sin(fTheta);
+          let fny = cos(fTheta);
+          fx += fnx * spiral;
+          fy += fny * spiral;
 
-    let pulse = sin(t * 6 + flowPos * 20) * 0.3 + 0.7;
+          let pulse = sin(t * 6 + flowPos * 20) * 0.3 + 0.7;
 
-    // Near mouth: particles brighten and accelerate
-    let mouthProximity = flowPos > 0.9 ? map(flowPos, 0.9, 1.0, 1, 3) : 1;
+          // Near mouth: particles brighten and accelerate
+          let mouthProximity = flowPos > 0.9 ? map(flowPos, 0.9, 1.0, 1, 3) : 1;
 
-    fill(120, 255, 150, 50 * pulse * mouthProximity);
-    ellipse(fx, fy, 3 * mouthProximity, 3 * mouthProximity);
-    fill(200, 255, 200, 30 * pulse * mouthProximity);
-    ellipse(fx, fy, 6 * mouthProximity, 6 * mouthProximity);
-  }
+          fill(120, 255, 150, 50 * pulse * mouthProximity);
+          ellipse(fx, fy, 3 * mouthProximity, 3 * mouthProximity);
+          fill(200, 255, 200, 30 * pulse * mouthProximity);
+          ellipse(fx, fy, 6 * mouthProximity, 6 * mouthProximity);
+        }
 
-  // === DISSOLUTION PARTICLES at mouth ===
-  // Where the tail enters the jaw — sparks of consumed energy
-  let tailTheta = mouthAngle + 0.02;
-  let tailR = R + sin(tailTheta * 3 + t * 1.5) * 8;
-  let tx = CX + tailR * cos(tailTheta);
-  let ty = CY + tailR * sin(tailTheta);
-  for (let i = 0; i < 30; i++) {
-    let spark = random();
-    let sparkR = spark * 20;
-    let sparkA = tailTheta + random(-0.4, 0.4);
-    let spx = tx + sparkR * cos(sparkA + t * 3);
-    let spy = ty + sparkR * sin(sparkA + t * 3);
-    let sparkAlpha = (1 - spark) * 60 * (sin(t * 8 + i) * 0.5 + 0.5);
-    fill(200, 255, 160, sparkAlpha);
-    ellipse(spx, spy, 2.5 * (1 - spark), 2.5 * (1 - spark));
-  }
-};
-</script>
-</body>
+        // === DISSOLUTION PARTICLES at mouth ===
+        // Where the tail enters the jaw — sparks of consumed energy
+        let tailTheta = mouthAngle + 0.02;
+        let tailR = R + sin(tailTheta * 3 + t * 1.5) * 8;
+        let tx = CX + tailR * cos(tailTheta);
+        let ty = CY + tailR * sin(tailTheta);
+        for (let i = 0; i < 30; i++) {
+          let spark = random();
+          let sparkR = spark * 20;
+          let sparkA = tailTheta + random(-0.4, 0.4);
+          let spx = tx + sparkR * cos(sparkA + t * 3);
+          let spy = ty + sparkR * sin(sparkA + t * 3);
+          let sparkAlpha = (1 - spark) * 60 * (sin(t * 8 + i) * 0.5 + 0.5);
+          fill(200, 255, 160, sparkAlpha);
+          ellipse(spx, spy, 2.5 * (1 - spark), 2.5 * (1 - spark));
+        }
+      };
+    </script>
+  </body>
 </html>

@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js 18+
+- Node.js 20+ (`.nvmrc` pins to Node 24)
 - npm (comes with Node)
 - A desktop environment (the app renders transparent windows)
 
